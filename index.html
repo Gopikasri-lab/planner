@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LifeOS - Personal Performance Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f4f6f9;
+    }
+    header {
+      background: #111827;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 2rem auto;
+      padding: 1rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+    .card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+    h2 {
+      margin-top: 0;
+    }
+    input, select, button {
+      padding: 0.6rem;
+      margin: 0.3rem 0;
+      width: 100%;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+      border: none;
+    }
+    button:hover {
+      background: #1e40af;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.4rem 0;
+      border-bottom: 1px solid #eee;
+    }
+    .completed {
+      text-decoration: line-through;
+      color: gray;
+    }
+    .progress {
+      height: 10px;
+      background: #ddd;
+      border-radius: 10px;
+      margin-top: 10px;
+    }
+    .progress-bar {
+      height: 10px;
+      background: #16a34a;
+      border-radius: 10px;
+      width: 0%;
+    }
+  </style>
+</head>
+<body>
+  <header>Life Performance OS</header>
+
+  <div class="container">
+    <div class="card">
+      <h2>Add Habit / Task</h2>
+      <input type="text" id="itemInput" placeholder="Enter habit or task" />
+      <select id="category">
+        <option>Career</option>
+        <option>UPSC</option>
+        <option>Fitness</option>
+        <option>Finance</option>
+        <option>Personal</option>
+      </select>
+      <button onclick="addItem()">Add</button>
+    </div>
+
+    <div class="card">
+      <h2>Today's Items</h2>
+      <ul id="itemList"></ul>
+      <p><strong>Score: <span id="score">0</span>%</strong></p>
+      <div class="progress">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let items = JSON.parse(localStorage.getItem('lifeos')) || [];
+
+    function save() {
+      localStorage.setItem('lifeos', JSON.stringify(items));
+    }
+
+    function calculateScore() {
+      if (items.length === 0) return 0;
+      const completed = items.filter(i => i.completed).length;
+      return Math.round((completed / items.length) * 100);
+    }
+
+    function render() {
+      const list = document.getElementById('itemList');
+      list.innerHTML = '';
+
+      items.forEach((item, index) => {
+        const li = document.createElement('li');
+        const span = document.createElement('span');
+        span.textContent = item.name + ' (' + item.category + ')';
+        if (item.completed) span.classList.add('completed');
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = item.completed;
+        checkbox.onchange = () => toggleItem(index);
+
+        li.appendChild(span);
+        li.appendChild(checkbox);
+        list.appendChild(li);
+      });
+
+      const score = calculateScore();
+      document.getElementById('score').textContent = score;
+      document.getElementById('progressBar').style.width = score + '%';
+    }
+
+    function addItem() {
+      const input = document.getElementById('itemInput');
+      const category = document.getElementById('category').value;
+
+      if (!input.value.trim()) return;
+
+      items.push({
+        name: input.value,
+        category: category,
+        completed: false
+      });
+
+      input.value = '';
+      save();
+      render();
+    }
+
+    function toggleItem(index) {
+      items[index].completed = !items[index].completed;
+      save();
+      render();
+    }
+
+    // Initial render
+    render();
+
+    // Basic Tests
+    console.assert(calculateScore() >= 0, "Score should never be negative");
+  </script>
+</body>
+</html>
